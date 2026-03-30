@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$P2P | THE SATOSHI PROTOCOL</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root { --p-green: #00ff00; --p-bg: #050505; --p-accent: #ff9500; }
+        body { margin: 0; background: var(--p-bg); color: #fff; font-family: 'VT323', monospace; image-rendering: pixelated; overflow-x: hidden; }
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        .pixel-box { background: rgba(20, 20, 20, 0.9); border: 4px solid #fff; box-shadow: 6px 6px 0px var(--p-green); padding: 20px; margin-bottom: 20px; }
+        .title { font-size: 3rem; color: var(--p-green); text-align: center; margin: 0; }
+        .timer-big { font-size: 5rem; text-align: center; display: block; border: 4px solid var(--p-green); margin: 20px 0; background: #000; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .stat-val { font-size: 2rem; color: var(--p-accent); }
+        .pixel-btn { background: #fff; color: #000; padding: 10px 20px; text-decoration: none; border: 3px solid var(--p-green); box-shadow: 4px 4px 0px var(--p-green); display: inline-block; margin: 5px; }
+        .blink { animation: b 1.5s infinite; } @keyframes b { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    <div class="container">
+        <div class="pixel-box">
+            <h1 class="title">SATOSHI BIRTHDAY COUNTDOWN</h1>
+            <span id="countdown" class="timer-big">00:00:00:00</span>
+            <div style="text-align:center" class="blink">>>> PROTOCOL STATUS: OPERATIONAL <<<</div>
+        </div>
+
+        <div class="grid">
+            <div class="pixel-box">
+                <h3>PROTOCOL STATS</h3>
+                <p>TOTAL BTC PAID: <span id="total-btc" class="stat-val">Loading...</span></p>
+                <p>HOLDERS ELIGIBLE: <span id="holder-count" class="stat-val">0</span></p>
+                <p>NEXT EPOCH: <span id="epoch-timer" style="color:red">15:00</span></p>
+            </div>
+            <div class="pixel-box">
+                <h3>LIVE NETWORK FEED</h3>
+                <div id="feed" style="font-size: 0.9rem; height: 100px; overflow: hidden;"></div>
+            </div>
+        </div>
+
+        <div class="pixel-box" style="text-align:center">
+            <p>95% REVENUE ➡️ BTC BUYBACK | 5% ➡️ MARKETING</p>
+            <a href="#" class="pixel-btn">TWITTER</a>
+            <a href="#" class="pixel-btn">TELEGRAM</a>
+            <a href="#" class="pixel-btn" style="background:var(--p-accent)">DEXSCREENER</a>
+        </div>
+    </div>
+
+    <script>
+        // 1. FALLING BTC EFFECT
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const drops = [];
+        for(let i=0; i<40; i++) drops.push({x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*2+1});
+        function draw() {
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            ctx.fillStyle = '#ff9500';
+            drops.forEach(d => {
+                ctx.fillRect(d.x, d.y, 15, 15);
+                ctx.fillStyle = '#000'; ctx.fillText('₿', d.x+3, d.y+12); ctx.fillStyle = '#ff9500';
+                d.y += d.s; if(d.y > canvas.height) d.y = -20;
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // 2. COUNTDOWN TO APRIL 5
+        const target = new Date("April 5, 2026 00:00:00").getTime();
+        setInterval(() => {
+            const diff = target - new Date().getTime();
+            const d = Math.floor(diff/(1000*60*60*24)), h = Math.floor((diff%(1000*60*60*24))/(1000*60*60)), m = Math.floor((diff%(1000*60*60))/(1000*60)), s = Math.floor((diff%(1000*60))/1000);
+            document.getElementById('countdown').innerText = `${d}D:${h}H:${m}M:${s}S`;
+        }, 1000);
+
+        // 3. FIREBASE SYNC (REAL DATA)
+        function sync() {
+            fetch("https://p2p-protocol-default-rtdb.asia-southeast1.firebasedatabase.app/.json")
+            .then(r => r.json()).then(data => {
+                if(data) {
+                    document.getElementById('total-btc').innerText = data.total_btc + " BTC";
+                    document.getElementById('holder-count').innerText = data.holders_count;
+                    document.getElementById('epoch-timer').innerText = data.next_epoch;
+                }
+            });
+        }
+        setInterval(sync, 10000); sync();
+    </script>
+</body>
+</html>
